@@ -5,6 +5,37 @@
   const form = document.querySelector('#beyond-story-form');
   if (!form) return;
 
+  // Make the story form easy to find on every article page. Done by script so
+  // the article pages themselves don't need to change.
+  const makeStoriesVisible = () => {
+    const formSection = form.closest('.stories-section');
+    const publishedSection = document.querySelector('.published-stories');
+    const heading = document.querySelector('#stories-heading');
+    if (!formSection || !heading) return;
+
+    const css = document.createElement('style');
+    css.textContent = '#stories-heading{scroll-margin-top:60px}.hero-story-link{display:inline-block;margin-top:20px;padding:12px 16px;background:#D99A3D;color:#17212B;text-shadow:none;text-decoration:none;font:800 12px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:.04em}.hero-story-link:hover{background:#E7B563}.hero-story-link:focus-visible{outline:3px solid #fff;outline-offset:3px}@media(max-width:800px){.nav .nav-story-link{display:none}}';
+    document.head.appendChild(css);
+
+    // The invitation comes right after the article; reader stories follow it.
+    if (publishedSection) formSection.after(publishedSection);
+
+    const link = (className, text) => {
+      const a = document.createElement('a');
+      a.className = className;
+      a.href = '#stories-heading';
+      a.textContent = text;
+      return a;
+    };
+    document.querySelector('.hero-copy')?.append(link('hero-story-link', 'Read, then share your story ↓'));
+    document.querySelector('.mast .nav')?.prepend(link('nav-story-link', 'Share Your Story'));
+
+    // "Five recently published stories" is wrong until there are five.
+    const intro = document.querySelector('.published-stories-intro');
+    if (intro) intro.textContent = intro.textContent.replace(/^Five recently published stories/, 'Recent reader stories');
+  };
+  makeStoriesVisible();
+
   const articleNumber = Number(form.dataset.articleNumber);
   const nameInput = form.querySelector('#story-display-name');
   const storyInput = form.querySelector('#story-text');
